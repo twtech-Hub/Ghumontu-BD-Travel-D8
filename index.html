@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ghumantu BD – Explore Bangladesh</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --green:#1a6b3a;--green-light:#2d9a57;--gold:#c9a84c;--cream:#faf6ef;
+    --dark:#0f1a14;--text:#2c3e2d;--muted:#6b7c6e;
+    --shadow:0 4px 32px rgba(26,107,58,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+  h1,h2,h3,.display{font-family:'Playfair Display',serif}
+  .serif{font-family:'DM Serif Display',serif}
+
+  /* Router views */
+  .view{display:none;min-height:100vh}
+  .view.active{display:block}
+
+  /* Nav */
+  #navbar{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all .3s}
+  #navbar.scrolled{background:rgba(15,26,20,.95);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+  .nav-link{font-size:.85rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .2s;position:relative}
+  .nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--gold);transition:width .3s}
+  .nav-link:hover::after,.nav-link.active::after{width:100%}
+  .nav-link:hover,.nav-link.active{color:var(--gold)}
+
+  /* Buttons */
+  .btn-primary{background:linear-gradient(135deg,var(--green),var(--green-light));color:#fff;padding:.75rem 2rem;border-radius:2px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .3s;border:none;display:inline-block;font-size:.9rem}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,107,58,.4)}
+  .btn-outline{border:2px solid var(--gold);color:var(--gold);padding:.7rem 1.8rem;border-radius:2px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .3s;background:transparent;font-size:.9rem}
+  .btn-outline:hover{background:var(--gold);color:var(--dark)}
+
+  /* Cards */
+  .card{background:#fff;border-radius:4px;overflow:hidden;box-shadow:var(--shadow);transition:all .4s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(26,107,58,.2)}
+
+  /* Section styles */
+  .section-label{font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .section-title{font-size:clamp(1.8rem,4vw,3rem);color:var(--dark);line-height:1.15}
+  section{padding:5rem 0}
+
+  /* Hero */
+  .hero-bg{background:linear-gradient(135deg,rgba(15,26,20,.85) 0%,rgba(26,107,58,.6) 100%)}
+
+  /* Animations */
+  .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+  .fade-up.visible{opacity:1;transform:translateY(0)}
+  .fade-in{opacity:0;transition:opacity .8s ease}
+  .fade-in.visible{opacity:1}
+
+  /* Mobile menu */
+  #mobile-menu{transform:translateX(-100%);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+  #mobile-menu.open{transform:translateX(0)}
+  #menu-overlay{opacity:0;pointer-events:none;transition:opacity .35s}
+  #menu-overlay.open{opacity:1;pointer-events:all}
+
+  /* Toast */
+  .toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:1rem 1.5rem;border-radius:4px;font-weight:500;transform:translateX(120%);transition:transform .4s}
+  .toast.show{transform:translateX(0)}
+  .toast.success{background:var(--green);color:#fff}
+  .toast.error{background:#c0392b;color:#fff}
+
+  /* WhatsApp float */
+  .wa-float{position:fixed;bottom:2rem;left:2rem;z-index:999;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);cursor:pointer;transition:all .3s;animation:pulse 2.5s infinite}
+  .wa-float:hover{transform:scale(1.1)}
+  @keyframes pulse{0%,100%{box-shadow:0 4px 16px rgba(37,211,102,.4)}50%{box-shadow:0 4px 32px rgba(37,211,102,.7)}}
+
+  /* Packages */
+  .pkg-filter-btn{padding:.5rem 1.2rem;border-radius:2px;border:1.5px solid #d4e8d8;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)}
+  .pkg-filter-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+
+  /* Stars */
+  .stars{color:#f59e0b;letter-spacing:2px}
+
+  /* Progress bar (booking) */
+  .step-bar{height:4px;background:#e2eed5;border-radius:2px}
+  .step-progress{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:2px;transition:width .5s ease}
+
+  /* Form */
+  input,select,textarea{width:100%;padding:.75rem 1rem;border:1.5px solid #d4e8d8;border-radius:3px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);background:#fff;transition:border-color .2s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.35rem;letter-spacing:.04em;text-transform:uppercase}
+
+  /* Badge */
+  .badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(201,168,76,.15);border:1px solid var(--gold);color:var(--gold);padding:.3rem .8rem;border-radius:2px;font-size:.75rem;font-weight:600;letter-spacing:.08em}
+
+  /* Grid gaps */
+  .grid-destinations{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem}
+
+  /* Horizontal scroll */
+  .h-scroll{display:flex;gap:1.2rem;overflow-x:auto;padding-bottom:1rem;scroll-snap-type:x mandatory}
+  .h-scroll::-webkit-scrollbar{height:4px}
+  .h-scroll::-webkit-scrollbar-track{background:#e2eed5;border-radius:2px}
+  .h-scroll::-webkit-scrollbar-thumb{background:var(--green);border-radius:2px}
+  .h-scroll>*{scroll-snap-align:start;flex-shrink:0}
+
+  /* Divider */
+  .divider{width:60px;height:3px;background:linear-gradient(90deg,var(--gold),var(--green));margin:.8rem 0 1.5rem}
+
+  /* Review slider */
+  .review-slide{display:none}
+  .review-slide.active{display:flex}
+
+  /* Blog tags */
+  .tag{display:inline-block;padding:.25rem .7rem;background:#e2eed5;color:var(--green);border-radius:2px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s}
+  .tag:hover{background:var(--green);color:#fff}
+
+  /* Responsive */
+  @media(max-width:768px){
+    section{padding:3rem 0}
+    .section-title{font-size:1.7rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar" class="text-white">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--green));border-radius:2px;display:flex;align-items:center;justify-content:center">
+        <span style="font-family:'Playfair Display',serif;font-weight:900;font-size:1rem;color:#fff">G</span>
+      </div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:1.1rem;line-height:1">Ghumantu BD</div>
+        <div style="font-size:.62rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase">Explore Bangladesh</div>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-7">
+      <span class="nav-link" data-view="home" onclick="navigate('home')">Home</span>
+      <span class="nav-link" data-view="destinations" onclick="navigate('destinations')">Destinations</span>
+      <span class="nav-link" data-view="packages" onclick="navigate('packages')">Packages</span>
+      <span class="nav-link" data-view="booking" onclick="navigate('booking')">Book Now</span>
+      <span class="nav-link" data-view="about" onclick="navigate('about')">About</span>
+      <span class="nav-link" data-view="blog" onclick="navigate('blog')">Blog</span>
+      <span class="nav-link" data-view="reviews" onclick="navigate('reviews')">Reviews</span>
+      <span class="nav-link" data-view="contact" onclick="navigate('contact')">Contact</span>
+    </div>
+    <div class="hidden md:flex items-center gap-3">
+      <div class="badge text-xs"><span>✓</span> Govt Reg</div>
+      <button class="btn-primary text-sm py-2 px-4" onclick="navigate('booking')">Book Now</button>
+    </div>
+    <button class="md:hidden text-white p-2" onclick="openMenu()" id="menu-btn">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU OVERLAY -->
+<div id="menu-overlay" class="fixed inset-0 bg-black/60 z-40" onclick="closeMenu()"></div>
+<div id="mobile-menu" class="fixed top-0 left-0 h-full w-72 z-50 text-white flex flex-col" style="background:var(--dark)">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <span style="font-family:'Playfair Display',serif;font-size:1.2rem">Ghumantu BD</span>
+    <button onclick="closeMenu()" class="text-white/70 hover:text-white">✕</button>
+  </div>
+  <div class="flex-1 overflow-y-auto py-4">
+    <div class="px-5 mb-2"><span class="badge">✓ Govt Reg Travel Agency</span></div>
+    <nav class="mt-4">
+      <a onclick="navigate('home');closeMenu()" class="block px-5 py-3.5 text-sm font-500 border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">🏠 Home</a>
+      <a onclick="navigate('destinations');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">🗺️ Destinations</a>
+      <a onclick="navigate('packages');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">📦 Tour Packages</a>
+      <a onclick="navigate('booking');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">📅 Book Now</a>
+      <a onclick="navigate('about');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">ℹ️ About Us</a>
+      <a onclick="navigate('blog');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">📝 Blog</a>
+      <a onclick="navigate('reviews');closeMenu()" class="block px-5 py-3.5 text-sm border-b border-white/5 cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">⭐ Reviews</a>
+      <a onclick="navigate('contact');closeMenu()" class="block px-5 py-3.5 text-sm cursor-pointer hover:bg-white/5 hover:text-yellow-400 transition-colors">📞 Contact</a>
+    </nav>
+  </div>
+  <div class="p-5 border-t border-white/10">
+    <button class="btn-primary w-full text-sm" onclick="navigate('booking');closeMenu()">Book Your Trip Now</button>
+    <div class="mt-3 text-xs text-white/40 text-center">📞 01700-GHUMANTU · WhatsApp Available</div>
+  </div>
+</div>
+
+<!-- WhatsApp Float -->
+<div class="wa-float" onclick="showToast('WhatsApp chat opening...','success')" title="Chat on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== VIEW: HOME ==================== -->
+<div class="view active" id="view-home">
+
+  <!-- 1. HERO -->
+  <section style="min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden">
+    <div style="position:absolute;inset:0;z-index:0">
+      <img src="https://images.unsplash.com/photo-1589982840476-6330062400e7?q=80&w=1600&auto=format&fit=crop" alt="Bangladesh" style="width:100%;height:100%;object-fit:cover"/>
+      <div class="hero-bg" style="position:absolute;inset:0"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 relative z-10 text-white pt-24 pb-16" style="width:100%">
+      <div class="fade-up" style="max-width:680px">
+        <div class="badge mb-5" style="border-color:rgba(201,168,76,.6);color:var(--gold)">✦ Bangladesh's #1 Domestic Tourism Agency</div>
+        <h1 style="font-size:clamp(2.5rem,6vw,5rem);line-height:1.05;font-weight:900;margin-bottom:1.5rem">
+          Discover the Soul of <em style="color:var(--gold)">Bangladesh</em>
+        </h1>
+        <p style="font-size:clamp(1rem,2vw,1.25rem);opacity:.85;line-height:1.7;margin-bottom:2.5rem;font-weight:300">From the emerald tea gardens of Sylhet to the world's longest natural sea beach — we craft unforgettable journeys across 64 districts for students, families, and corporate teams.</p>
+        <div class="flex flex-wrap gap-3">
+          <button class="btn-primary" onclick="navigate('packages')" style="font-size:1rem;padding:.9rem 2.5rem">Explore Packages →</button>
+          <button class="btn-outline" onclick="navigate('destinations')" style="font-size:1rem;padding:.9rem 2.5rem;color:#fff;border-color:#fff">View Destinations</button>
+        </div>
+        <div class="flex flex-wrap gap-6 mt-8 text-sm" style="opacity:.8">
+          <span>✓ bKash / Nagad / Rocket Payment</span>
+          <span>✓ 24/7 WhatsApp Support</span>
+          <span>✓ Govt Registered</span>
+        </div>
+      </div>
+    </div>
+    <!-- Scroll indicator -->
+    <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:10;text-align:center;color:#fff;opacity:.6">
+      <div style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem">Scroll</div>
+      <div style="width:1px;height:40px;background:rgba(255,255,255,.4);margin:0 auto;animation:scrollLine 1.5s ease infinite"></div>
+    </div>
+    <style>@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}</style>
+  </section>
+
+  <!-- 2. STATS -->
+  <section style="background:var(--dark);padding:3.5rem 0">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+        <div class="fade-up"><div style="font-size:clamp(2rem,5vw,3.5rem);font-family:'Playfair Display',serif;font-weight:900;color:var(--gold)" id="stat-trips">0</div><div style="font-size:.8rem;opacity:.6;letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem">Happy Trips</div></div>
+        <div class="fade-up"><div style="font-size:clamp(2rem,5vw,3.5rem);font-family:'Playfair Display',serif;font-weight:900;color:var(--gold)" id="stat-districts">0</div><div style="font-size:.8rem;opacity:.6;letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem">Districts Covered</div></div>
+        <div class="fade-up"><div style="font-size:clamp(2rem,5vw,3.5rem);font-family:'Playfair Display',serif;font-weight:900;color:var(--gold)" id="stat-travelers">0</div><div style="font-size:.8rem;opacity:.6;letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem">Travelers</div></div>
+        <div class="fade-up"><div style="font-size:clamp(2rem,5vw,3.5rem);font-family:'Playfair Display',serif;font-weight:900;color:var(--gold)" id="stat-rating">0</div><div style="font-size:.8rem;opacity:.6;letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem">Avg Rating</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TOP DESTINATIONS -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-12 fade-up">
+        <div class="section-label">Top Picks</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Where Will You Go Next?</h2>
+        <p style="color:var(--muted);max-width:520px;margin:.8rem auto 0;line-height:1.7">Six iconic destinations handpicked for their beauty, accessibility, and cultural richness.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card fade-up" style="grid-row:span 2;position:relative;min-height:480px">
+          <img src="https://images.unsplash.com/photo-1566552881560-0be862a7c445?q=80&w=800" alt="Cox's Bazar" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75) 40%,transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:1.5rem;color:#fff">
+            <div class="badge mb-2" style="font-size:.7rem">Most Popular</div>
+            <h3 style="font-size:1.5rem;font-weight:700">Cox's Bazar</h3>
+            <p style="font-size:.82rem;opacity:.8;margin:.4rem 0 1rem">World's longest natural sea beach – 120 km of golden sands</p>
+            <div class="flex items-center justify-between">
+              <span style="color:var(--gold);font-weight:700;font-size:1.1rem">From ৳3,500</span>
+              <button class="btn-primary text-xs py-2 px-4" onclick="navigate('packages')">Book →</button>
+            </div>
+          </div>
+        </div>
+        <div class="card fade-up" style="position:relative;min-height:220px">
+          <img src="https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=600" alt="Sylhet" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:1.2rem;color:#fff">
+            <h3 style="font-size:1.1rem;font-weight:700">Sylhet Tea Gardens</h3>
+            <p style="font-size:.78rem;opacity:.75">Rolling green hills & waterfalls</p>
+            <span style="color:var(--gold);font-size:.9rem;font-weight:600">From ৳2,800</span>
+          </div>
+        </div>
+        <div class="card fade-up" style="position:relative;min-height:220px">
+          <img src="https://images.unsplash.com/photo-1555400038-63f5ba517a47?q=80&w=600" alt="Sundarbans" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:1.2rem;color:#fff">
+            <h3 style="font-size:1.1rem;font-weight:700">Sundarbans</h3>
+            <p style="font-size:.78rem;opacity:.75">World's largest mangrove delta</p>
+            <span style="color:var(--gold);font-size:.9rem;font-weight:600">From ৳4,200</span>
+          </div>
+        </div>
+        <div class="card fade-up" style="position:relative;min-height:220px">
+          <img src="https://images.unsplash.com/photo-1598887142487-3c854d51eabb?q=80&w=600" alt="Sajek Valley" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:1.2rem;color:#fff">
+            <h3 style="font-size:1.1rem;font-weight:700">Sajek Valley</h3>
+            <p style="font-size:.78rem;opacity:.75">Clouds that touch your feet</p>
+            <span style="color:var(--gold);font-size:.9rem;font-weight:600">From ৳3,200</span>
+          </div>
+        </div>
+        <div class="card fade-up" style="position:relative;min-height:220px">
+          <img src="https://images.unsplash.com/photo-1589988344695-e8c93d938f4f?q=80&w=600" alt="Bandarban" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:1.2rem;color:#fff">
+            <h3 style="font-size:1.1rem;font-weight:700">Bandarban Hills</h3>
+            <p style="font-size:.78rem;opacity:.75">Tribal culture & jungle treks</p>
+            <span style="color:var(--gold);font-size:.9rem;font-weight:600">From ৳3,600</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SPECIAL OFFERS -->
+  <section style="background:linear-gradient(135deg,var(--dark) 60%,var(--green) 100%)">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10 fade-up text-white">
+        <div class="section-label">Limited Time</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Special Offers & Deals</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="fade-up rounded-sm p-6 text-white" style="background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.3)">
+          <div class="text-3xl mb-3">🎓</div>
+          <div class="badge mb-3" style="font-size:.7rem">Students</div>
+          <h3 class="text-xl font-bold mb-2">Student Discount</h3>
+          <p style="opacity:.75;font-size:.85rem;line-height:1.6">Show your valid student ID and get up to 30% off on all group packages. Valid for any university student in Bangladesh.</p>
+          <div style="margin-top:1.2rem;font-size:1.8rem;font-weight:900;color:var(--gold)">30% OFF</div>
+          <button class="btn-outline mt-4 text-xs" onclick="navigate('booking')" style="padding:.5rem 1.2rem">Claim Offer</button>
+        </div>
+        <div class="fade-up rounded-sm p-6 text-white" style="background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.3)">
+          <div class="text-3xl mb-3">💑</div>
+          <div class="badge mb-3" style="font-size:.7rem">Honeymoon</div>
+          <h3 class="text-xl font-bold mb-2">Honeymoon Special</h3>
+          <p style="opacity:.75;font-size:.85rem;line-height:1.6">Curated 5-day romantic escapes to Sajek, Cox's Bazar or Bandarban with premium resort stays and candlelit dinners.</p>
+          <div style="margin-top:1.2rem;font-size:1.8rem;font-weight:900;color:var(--gold)">৳12,999/Couple</div>
+          <button class="btn-outline mt-4 text-xs" onclick="navigate('booking')" style="padding:.5rem 1.2rem">Book Package</button>
+        </div>
+        <div class="fade-up rounded-sm p-6 text-white" style="background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.3)">
+          <div class="text-3xl mb-3">🏢</div>
+          <div class="badge mb-3" style="font-size:.7rem">Corporate</div>
+          <h3 class="text-xl font-bold mb-2">Corporate Retreat</h3>
+          <p style="opacity:.75;font-size:.85rem;line-height:1.6">Annual team outings, board retreats, and employee engagement tours with full event management support from 20+ pax.</p>
+          <div style="margin-top:1.2rem;font-size:1.8rem;font-weight:900;color:var(--gold)">Custom Quote</div>
+          <button class="btn-outline mt-4 text-xs" onclick="navigate('contact')" style="padding:.5rem 1.2rem">Contact Us</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHY US -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div class="fade-in">
+          <img src="https://images.unsplash.com/photo-1530521954074-e64f6810b32d?q=80&w=800" alt="Team" style="width:100%;border-radius:4px;box-shadow:var(--shadow)"/>
+        </div>
+        <div class="fade-up">
+          <div class="section-label">Why Choose Us</div>
+          <div class="divider"></div>
+          <h2 class="section-title">Bangladesh's Most Trusted Travel Partner</h2>
+          <p style="color:var(--muted);line-height:1.8;margin:1rem 0 2rem">Since 2016, Ghumantu BD has pioneered responsible domestic tourism, connecting thousands of Bangladeshis with the natural and cultural wonders of their own country.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-sm" style="background:#fff;box-shadow:var(--shadow)">
+              <div style="font-size:1.5rem;margin-bottom:.5rem">🛡️</div>
+              <div style="font-weight:600;font-size:.9rem">Government Registered</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">Fully licensed by TOAB & Ministry of Civil Aviation</div>
+            </div>
+            <div class="p-4 rounded-sm" style="background:#fff;box-shadow:var(--shadow)">
+              <div style="font-size:1.5rem;margin-bottom:.5rem">📞</div>
+              <div style="font-weight:600;font-size:.9rem">24/7 Support</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">Dedicated WhatsApp & hotline during your entire trip</div>
+            </div>
+            <div class="p-4 rounded-sm" style="background:#fff;box-shadow:var(--shadow)">
+              <div style="font-size:1.5rem;margin-bottom:.5rem">💳</div>
+              <div style="font-weight:600;font-size:.9rem">Easy Mobile Payment</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">Pay via bKash, Nagad, Rocket or card – 100% secure</div>
+            </div>
+            <div class="p-4 rounded-sm" style="background:#fff;box-shadow:var(--shadow)">
+              <div style="font-size:1.5rem;margin-bottom:.5rem">🌿</div>
+              <div style="font-weight:600;font-size:.9rem">Eco-Responsible</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">Leave-no-trace policy on all nature & forest tours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. VIDEO TOUR -->
+  <section style="background:var(--green);position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;opacity:.1;background:url('https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=1600') center/cover"></div>
+    <div class="max-w-4xl mx-auto px-4 text-center text-white relative z-10 fade-up">
+      <div class="section-label" style="color:var(--gold)">Virtual Experience</div>
+      <div class="divider mx-auto"></div>
+      <h2 class="section-title" style="color:#fff">Take a Virtual Tour of Bangladesh</h2>
+      <p style="opacity:.85;line-height:1.7;margin:1rem 0 2rem;font-size:1.05rem">Watch our highlight reel featuring the misty hills of Sajek, sunrise at Cox's Bazar, and the ancient temples of Mainamati.</p>
+      <div style="background:rgba(0,0,0,.3);border-radius:8px;padding:2rem;border:1px solid rgba(255,255,255,.1);max-width:640px;margin:0 auto">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto;cursor:pointer" onclick="showToast('Video tour opening...','success')">
+          <svg width="32" height="32" fill="white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div style="margin-top:1.2rem;font-size:.9rem;opacity:.75">Bangladesh in 3 Minutes – A Journey Through 64 Districts</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CUSTOMER STORIES -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-12 fade-up">
+        <div class="section-label">Testimonials</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">What Travelers Are Saying</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card p-6 fade-up">
+          <div class="stars mb-3">★★★★★</div>
+          <p style="color:var(--muted);line-height:1.7;font-size:.9rem;font-style:italic">"Ghumantu BD made our Sajek trip absolutely magical. The itinerary was perfect, guides were knowledgeable, and bKash payment was so convenient. Will definitely book again!"</p>
+          <div class="flex items-center gap-3 mt-4">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">R</div>
+            <div><div style="font-weight:600;font-size:.9rem">Rafiqul Islam</div><div style="font-size:.78rem;color:var(--muted)">Dhaka · Family Trip</div></div>
+          </div>
+        </div>
+        <div class="card p-6 fade-up">
+          <div class="stars mb-3">★★★★★</div>
+          <p style="color:var(--muted);line-height:1.7;font-size:.9rem;font-style:italic">"Our entire university group of 45 students had an amazing time in Cox's Bazar. The student discount helped and the team managed everything flawlessly from booking to return."</p>
+          <div class="flex items-center gap-3 mt-4">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">T</div>
+            <div><div style="font-weight:600;font-size:.9rem">Tasmia Akter</div><div style="font-size:.78rem;color:var(--muted)">BUET · Student Group</div></div>
+          </div>
+        </div>
+        <div class="card p-6 fade-up">
+          <div class="stars mb-3">★★★★½</div>
+          <p style="color:var(--muted);line-height:1.7;font-size:.9rem;font-style:italic">"Our annual corporate retreat to Bandarban was beyond expectations. Professional guides, premium accommodation, and perfect event management. Highly recommended for companies."</p>
+          <div class="flex items-center gap-3 mt-4">
+            <div style="width:42px;height:42px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">S</div>
+            <div><div style="font-weight:600;font-size:.9rem">Shahidul Hasan</div><div style="font-size:.78rem;color:var(--muted)">Grameenphone · Corporate</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PARTNERS -->
+  <section style="background:#fff;padding:3rem 0">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="text-center mb-8 fade-up">
+        <div class="section-label">Our Partners</div>
+        <div class="divider mx-auto"></div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem">Trusted by Leading Brands</h2>
+      </div>
+      <div class="flex flex-wrap justify-center items-center gap-8 fade-up" style="opacity:.55">
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">bKash</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">Nagad</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">Shohoz</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">Biman BD</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">TOAB</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--dark)">BD Tourism</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. FAQ HOME -->
+  <section>
+    <div class="max-w-3xl mx-auto px-4">
+      <div class="text-center mb-10 fade-up">
+        <div class="section-label">FAQ</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Common Questions</h2>
+      </div>
+      <div id="faq-home" class="fade-up"></div>
+    </div>
+  </section>
+
+  <!-- 10. FOOTER -->
+  <footer style="background:var(--dark);color:#fff;padding:4rem 0 1.5rem">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;margin-bottom:.5rem">Ghumantu BD</div>
+          <div class="badge mb-3" style="font-size:.7rem">✓ Govt Reg Travel Agency</div>
+          <p style="font-size:.82rem;opacity:.55;line-height:1.7">Bangladesh's premier domestic tourism agency since 2016. Explore 64 districts with trusted guides and easy mobile payments.</p>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:1rem;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">Quick Links</div>
+          <div class="flex flex-col gap-2 text-sm" style="opacity:.65">
+            <a class="cursor-pointer hover:text-yellow-400" onclick="navigate('destinations')">All Destinations</a>
+            <a class="cursor-pointer hover:text-yellow-400" onclick="navigate('packages')">Tour Packages</a>
+            <a class="cursor-pointer hover:text-yellow-400" onclick="navigate('booking')">Book Online</a>
+            <a class="cursor-pointer hover:text-yellow-400" onclick="navigate('blog')">Travel Blog</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:1rem;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">Contact</div>
+          <div class="flex flex-col gap-2 text-sm" style="opacity:.65">
+            <span>📍 Mirpur, Dhaka-1216</span>
+            <span>📞 01700-GHUMANTU</span>
+            <span>✉️ hello@ghumantubd.com</span>
+            <span>🕐 Sun–Thu, 9am–6pm</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:1rem;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">Payment</div>
+          <div class="flex flex-wrap gap-2">
+            <div style="background:rgba(255,255,255,.1);padding:.5rem 1rem;border-radius:3px;font-size:.82rem;font-weight:600">bKash</div>
+            <div style="background:rgba(255,255,255,.1);padding:.5rem 1rem;border-radius:3px;font-size:.82rem;font-weight:600">Nagad</div>
+            <div style="background:rgba(255,255,255,.1);padding:.5rem 1rem;border-radius:3px;font-size:.82rem;font-weight:600">Rocket</div>
+            <div style="background:rgba(255,255,255,.1);padding:.5rem 1rem;border-radius:3px;font-size:.82rem;font-weight:600">VISA</div>
+          </div>
+          <div style="margin-top:1.5rem;font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.7rem">Follow Us</div>
+          <div class="flex gap-3" style="opacity:.7;font-size:.85rem">
+            <a href="#" style="text-decoration:none;color:inherit" class="hover:text-blue-400">Facebook</a>
+            <a href="#" style="text-decoration:none;color:inherit" class="hover:text-pink-400">Instagram</a>
+            <a href="#" style="text-decoration:none;color:inherit" class="hover:text-blue-300">Twitter</a>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:1.5rem;text-align:center;font-size:.78rem;opacity:.4">
+        © 2025 Ghumantu BD. All rights reserved. · TOAB Reg #BD2016-0472 · Designed with ❤️ for Bangladesh
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== VIEW: DESTINATIONS ==================== -->
+<div class="view" id="view-destinations">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">64 Districts</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">All Destinations</h1>
+      <p style="opacity:.7;max-width:520px;line-height:1.7;margin-top:.5rem">Explore every corner of Bangladesh — from the tea estates of Moulvibazar to the shores of St. Martin's Island.</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <section style="padding:2rem 0;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.06)">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap gap-3 items-center">
+        <input type="text" id="dest-search" placeholder="Search destination..." oninput="filterDestinations()" style="max-width:280px"/>
+        <div class="flex flex-wrap gap-2">
+          <button class="pkg-filter-btn active" onclick="filterRegion(this,'all')">All</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'sylhet')">Sylhet</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'chittagong')">Chittagong</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'dhaka')">Dhaka</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'rajshahi')">Rajshahi</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'khulna')">Khulna</button>
+          <button class="pkg-filter-btn" onclick="filterRegion(this,'barishal')">Barishal</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- District Grid -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="section-title mb-6 fade-up">Featured Districts</h2>
+      <div id="destinations-grid" class="grid-destinations"></div>
+    </div>
+  </section>
+
+  <!-- Seasonal Guide -->
+  <section style="background:var(--dark);color:#fff">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10 fade-up">
+        <div class="section-label" style="color:var(--gold)">Best Time to Visit</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title" style="color:#fff">Seasonal Travel Guide</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div class="p-5 rounded-sm fade-up" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:2rem;margin-bottom:.8rem">🌸</div>
+          <div style="font-weight:700;color:var(--gold);margin-bottom:.4rem">Spring (Mar–May)</div>
+          <p style="font-size:.82rem;opacity:.7;line-height:1.6">Best for Rajshahi mangoes, Sundarbans boat tours, and exploring ancient Paharpur ruins.</p>
+        </div>
+        <div class="p-5 rounded-sm fade-up" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:2rem;margin-bottom:.8rem">🌧️</div>
+          <div style="font-weight:700;color:var(--gold);margin-bottom:.4rem">Monsoon (Jun–Sep)</div>
+          <p style="font-size:.82rem;opacity:.7;line-height:1.6">Waterfalls at their peak in Sylhet & Chittagong Hill Tracts. Ratargul Swamp Forest adventure.</p>
+        </div>
+        <div class="p-5 rounded-sm fade-up" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:2rem;margin-bottom:.8rem">🍂</div>
+          <div style="font-weight:700;color:var(--gold);margin-bottom:.4rem">Autumn (Oct–Nov)</div>
+          <p style="font-size:.82rem;opacity:.7;line-height:1.6">Cox's Bazar sea is calmest. Sajek Valley clouds are thickest. Perfect for photography tours.</p>
+        </div>
+        <div class="p-5 rounded-sm fade-up" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:2rem;margin-bottom:.8rem">❄️</div>
+          <div style="font-weight:700;color:var(--gold);margin-bottom:.4rem">Winter (Dec–Feb)</div>
+          <p style="font-size:.82rem;opacity:.7;line-height:1.6">Prime season for ALL destinations. Cool weather, clear skies, festivals. Book 2 months early.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local Food Guide -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10 fade-up">
+        <div class="section-label">Cuisine Guide</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Regional Food You Must Try</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card p-4 text-center fade-up"><div style="font-size:2.5rem">🍛</div><div style="font-weight:600;margin-top:.5rem">Sylheti Panta Bhat</div><div style="font-size:.78rem;color:var(--muted)">Fermented rice, raw chili & onion</div></div>
+        <div class="card p-4 text-center fade-up"><div style="font-size:2.5rem">🦀</div><div style="font-weight:600;margin-top:.5rem">Crab Curry</div><div style="font-size:.78rem;color:var(--muted)">Cox's Bazar seafood specialty</div></div>
+        <div class="card p-4 text-center fade-up"><div style="font-size:2.5rem">🥩</div><div style="font-weight:600;margin-top:.5rem">Mezban</div><div style="font-size:.78rem;color:var(--muted)">Chittagong's iconic beef feast</div></div>
+        <div class="card p-4 text-center fade-up"><div style="font-size:2.5rem">🍰</div><div style="font-weight:600;margin-top:.5rem">Kheer</div><div style="font-size:.78rem;color:var(--muted)">Bogura's world-famous milk dessert</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weather + Safety + Packing + Culture -->
+  <section style="background:#fff">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1rem">🌤️ Weather Now</h3>
+          <div style="background:var(--cream);padding:1.2rem;border-radius:4px">
+            <div style="font-size:2rem;font-weight:700;color:var(--green)">29°C</div>
+            <div style="font-size:.85rem;color:var(--muted);margin-top:.3rem">Dhaka · Partly Cloudy</div>
+            <div class="grid grid-cols-2 gap-3 mt-4 text-sm">
+              <div>🏖️ Cox's Bazar<br/><span style="font-weight:600">31°C Sunny</span></div>
+              <div>⛰️ Sylhet<br/><span style="font-weight:600">26°C Cloudy</span></div>
+              <div>🌲 Sajek<br/><span style="font-weight:600">22°C Misty</span></div>
+              <div>🐅 Sundarbans<br/><span style="font-weight:600">30°C Humid</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1rem">⛑️ Travel Safety</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:.7rem;font-size:.85rem;color:var(--muted)">
+            <li>✅ Always carry NID / Student ID</li>
+            <li>✅ Share itinerary with family before departing</li>
+            <li>✅ Save local emergency: 999 (Police), 16300 (Tourist Police)</li>
+            <li>✅ Drink bottled water only in remote areas</li>
+            <li>✅ Hire only licensed local guides for CHT treks</li>
+            <li>✅ Avoid political rallies or hartals during travel</li>
+          </ul>
+        </div>
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1rem">🎒 Packing List</h3>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="tag">Sunscreen SPF50</span><span class="tag">Rain Jacket</span><span class="tag">Portable Charger</span>
+            <span class="tag">Insect Repellent</span><span class="tag">Cash BDT</span><span class="tag">Water Bottle</span>
+            <span class="tag">NID Copy</span><span class="tag">First Aid Kit</span><span class="tag">Torch</span>
+            <span class="tag">Local SIM</span><span class="tag">Offline Maps</span><span class="tag">Light Shawl</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map Placeholder -->
+  <section style="padding:2rem 0">
+    <div class="max-w-7xl mx-auto px-4">
+      <div style="border-radius:8px;overflow:hidden;height:350px;background:linear-gradient(135deg,#e2eed5,#c8ddb0);display:flex;align-items:center;justify-content:center;position:relative">
+        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1200" alt="Bangladesh Map" style="width:100%;height:100%;object-fit:cover;opacity:.3"/>
+        <div style="position:absolute;text-align:center">
+          <div style="font-size:3rem">🗺️</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--dark)">Interactive Map Coming Soon</div>
+          <div style="color:var(--muted);margin-top:.5rem">All 64 districts will be clickable with package listings</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local Culture -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4 fade-up">
+      <div class="section-label">Cultural Etiquette</div>
+      <div class="divider"></div>
+      <h2 class="section-title mb-6">Travel Respectfully</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-5 rounded-sm fade-up" style="background:#fff;box-shadow:var(--shadow)">
+          <h4 style="font-weight:600;margin-bottom:.7rem;color:var(--green)">🕌 Mosque & Shrine Visits</h4>
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7">Remove footwear before entering, dress modestly (cover shoulders & knees), and women should carry a scarf for head covering. Avoid visiting during prayer times.</p>
+        </div>
+        <div class="p-5 rounded-sm fade-up" style="background:#fff;box-shadow:var(--shadow)">
+          <h4 style="font-weight:600;margin-bottom:.7rem;color:var(--green)">🏕️ Hill Tracts (CHT) Etiquette</h4>
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7">Seek permission before photographing indigenous communities. Accept food offers graciously — it's a deep sign of hospitality. Avoid disrupting local festivals without invitation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: PACKAGES ==================== -->
+<div class="view" id="view-packages">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">All Packages</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">Tour Packages for Every Traveler</h1>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <section style="padding:2rem 0;background:#fff">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap gap-2 items-center">
+        <button class="pkg-filter-btn active" onclick="filterPkg(this,'all')">All</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'group')">Group Tours</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'honeymoon')">Honeymoon</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'corporate')">Corporate</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'weekend')">Weekend</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'budget')">Budget</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'luxury')">Luxury</button>
+        <button class="pkg-filter-btn" onclick="filterPkg(this,'student')">Student</button>
+        <select style="max-width:180px;padding:.45rem .8rem;font-size:.82rem" onchange="sortPackages(this.value)">
+          <option value="default">Sort By</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="duration">Duration</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Inclusions/Exclusions -->
+  <section style="background:#fff">
+    <div class="max-w-5xl mx-auto px-4 fade-up">
+      <h2 class="section-title mb-6 text-center">What's Included</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h4 style="font-weight:700;color:var(--green);margin-bottom:1rem;font-size:1rem">✅ Included in All Packages</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;font-size:.87rem;color:var(--muted)">
+            <li>✓ All accommodation as per itinerary</li>
+            <li>✓ Return transportation (AC Bus/Microbus)</li>
+            <li>✓ Meals as specified (B = Breakfast, L = Lunch, D = Dinner)</li>
+            <li>✓ Licensed local guide throughout the trip</li>
+            <li>✓ Entry fees for tourist spots</li>
+            <li>✓ 24/7 WhatsApp support & emergency contact</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-weight:700;color:#c0392b;margin-bottom:1rem;font-size:1rem">❌ Not Included</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;font-size:.87rem;color:var(--muted)">
+            <li>✗ Personal travel insurance (available for purchase)</li>
+            <li>✗ Airfare unless explicitly stated</li>
+            <li>✗ Personal shopping & souvenirs</li>
+            <li>✗ Alcoholic beverages</li>
+            <li>✗ Medical expenses</li>
+            <li>✗ Tips & gratuities for guides (optional but appreciated)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Itinerary Preview -->
+  <section>
+    <div class="max-w-4xl mx-auto px-4 fade-up">
+      <div class="section-label text-center">Sample Itinerary</div>
+      <div class="divider mx-auto"></div>
+      <h2 class="section-title text-center mb-8">3-Day Sajek Valley Explorer</h2>
+      <div class="relative" style="padding-left:2rem;border-left:2px solid var(--green)">
+        <div style="margin-bottom:2rem">
+          <div style="position:absolute;left:-7px;width:12px;height:12px;border-radius:50%;background:var(--gold)"></div>
+          <div style="font-weight:700;color:var(--green);font-size:1rem">Day 1 – Departure & Khagrachhari</div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:.4rem;line-height:1.6">Depart Dhaka at 6AM by AC Bus. Arrive Khagrachhari by afternoon. Check-in at resort. Evening stroll to Alutila Cave with torchlight adventure. Dinner at hotel (local Chakma cuisine).</p>
+        </div>
+        <div style="margin-bottom:2rem">
+          <div style="position:absolute;left:-7px;width:12px;height:12px;border-radius:50%;background:var(--gold)"></div>
+          <div style="font-weight:700;color:var(--green);font-size:1rem">Day 2 – Sajek Valley Exploration</div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:.4rem;line-height:1.6">Early morning jeep ride to Sajek (2-hr mountain road). Arrive at Ruilui Para helipad at sunrise. Village walk, local weaving demonstrations, and bamboo craft workshops. Sunset at Konglak Para viewpoint. Night stay at hillside cottages.</p>
+        </div>
+        <div>
+          <div style="position:absolute;left:-7px;width:12px;height:12px;border-radius:50%;background:var(--gold)"></div>
+          <div style="font-weight:700;color:var(--green);font-size:1rem">Day 3 – Return via Rangamati</div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:.4rem;line-height:1.6">Morning cloud photography session. Descend to Rangamati for a boat tour on Kaptai Lake. Visit hanging bridge & tribal market. Return Dhaka by 9PM.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: BOOKING ==================== -->
+<div class="view" id="view-booking">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">Secure Booking</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">Book Your Dream Trip</h1>
+      <p style="opacity:.7;max-width:520px;margin-top:.5rem">Complete the form below. Our team will confirm within 2 hours during business hours.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="max-w-6xl mx-auto px-4">
+      <!-- Step Bar -->
+      <div class="mb-8">
+        <div class="flex justify-between text-xs font-600 mb-2" style="color:var(--muted)">
+          <span id="step-label">Step 1 of 4: Choose Destination</span>
+          <span id="step-pct">25%</span>
+        </div>
+        <div class="step-bar"><div class="step-progress" id="step-progress" style="width:25%"></div></div>
+        <div class="flex justify-between mt-2">
+          <span style="font-size:.75rem;color:var(--green);font-weight:600">① Destination</span>
+          <span style="font-size:.75rem;color:var(--muted)">② Details</span>
+          <span style="font-size:.75rem;color:var(--muted)">③ Contact</span>
+          <span style="font-size:.75rem;color:var(--muted)">④ Payment</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Form -->
+        <div class="md:col-span-2">
+          <!-- Step 1 -->
+          <div id="booking-step-1">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Select Your Journey</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label>Destination</label>
+              <select id="bk-dest" onchange="calcCost()">
+                <option value="">Choose Destination</option>
+                <option value="coxsbazar">Cox's Bazar</option>
+                <option value="sylhet">Sylhet</option>
+                <option value="sajek">Sajek Valley</option>
+                <option value="bandarban">Bandarban</option>
+                <option value="sundarbans">Sundarbans</option>
+                <option value="rangamati">Rangamati</option>
+              </select></div>
+              <div><label>Package Type</label>
+              <select id="bk-pkg" onchange="calcCost()">
+                <option value="">Select Package</option>
+                <option value="group">Group Tour</option>
+                <option value="honeymoon">Honeymoon Special</option>
+                <option value="corporate">Corporate Retreat</option>
+                <option value="student">Student Package</option>
+                <option value="luxury">Luxury Tent</option>
+              </select></div>
+              <div><label>Travel Date</label><input type="date" id="bk-date"/></div>
+              <div><label>Duration (nights)</label>
+              <select id="bk-nights" onchange="calcCost()">
+                <option value="1">1 Night</option>
+                <option value="2">2 Nights</option>
+                <option value="3" selected>3 Nights</option>
+                <option value="4">4 Nights</option>
+                <option value="5">5 Nights</option>
+                <option value="7">7 Nights</option>
+              </select></div>
+              <div><label>No. of Travelers</label>
+              <select id="bk-pax" onchange="calcCost()">
+                <option value="1">1 Person</option>
+                <option value="2" selected>2 Persons</option>
+                <option value="4">4 Persons</option>
+                <option value="6">6 Persons</option>
+                <option value="10">10 Persons</option>
+                <option value="20">20+ (Group)</option>
+              </select></div>
+              <div><label>Transport</label>
+              <select id="bk-transport" onchange="calcCost()">
+                <option value="bus">AC Bus</option>
+                <option value="microbus">Private Microbus</option>
+                <option value="air">Domestic Flight</option>
+              </select></div>
+            </div>
+            <button class="btn-primary mt-6" onclick="goStep(2)">Continue →</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="booking-step-2" style="display:none">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Trip Preferences</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label>Room Type</label>
+              <select id="bk-room">
+                <option value="standard">Standard Room</option>
+                <option value="deluxe">Deluxe Room</option>
+                <option value="cottage">Eco Cottage</option>
+                <option value="luxury">Luxury Suite</option>
+              </select></div>
+              <div><label>Meal Plan</label>
+              <select id="bk-meal">
+                <option value="bb">Bed & Breakfast</option>
+                <option value="hb">Half Board (B+D)</option>
+                <option value="fb">Full Board (B+L+D)</option>
+              </select></div>
+              <div class="sm:col-span-2"><label>Special Requests</label>
+              <textarea id="bk-notes" rows="3" placeholder="Dietary requirements, accessibility needs, special occasions..."></textarea></div>
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button class="btn-outline" onclick="goStep(1)" style="color:var(--dark);border-color:#ccc">← Back</button>
+              <button class="btn-primary" onclick="goStep(3)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="booking-step-3" style="display:none">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Your Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label>Full Name</label><input type="text" id="bk-name" placeholder="Md. Rafiqul Islam"/></div>
+              <div><label>Mobile (WhatsApp)</label><input type="tel" id="bk-phone" placeholder="01700-XXXXXX"/></div>
+              <div><label>Email Address</label><input type="email" id="bk-email" placeholder="your@email.com"/></div>
+              <div><label>NID / Passport No.</label><input type="text" id="bk-nid" placeholder="National ID Number"/></div>
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button class="btn-outline" onclick="goStep(2)" style="color:var(--dark);border-color:#ccc">← Back</button>
+              <button class="btn-primary" onclick="goStep(4)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="booking-step-4" style="display:none">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Payment Method</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+              <div class="p-4 rounded-sm border-2 cursor-pointer text-center" id="pm-bkash" onclick="selectPayment('bkash')" style="border-color:var(--green)">
+                <div style="font-size:1.5rem;margin-bottom:.3rem">💳</div>
+                <div style="font-weight:700;color:#e2136e">bKash</div>
+                <div style="font-size:.75rem;color:var(--muted)">Send to 01700-XXXX</div>
+              </div>
+              <div class="p-4 rounded-sm border-2 cursor-pointer text-center" id="pm-nagad" onclick="selectPayment('nagad')" style="border-color:#ddd">
+                <div style="font-size:1.5rem;margin-bottom:.3rem">💳</div>
+                <div style="font-weight:700;color:#f7941e">Nagad</div>
+                <div style="font-size:.75rem;color:var(--muted)">Send to 01700-XXXX</div>
+              </div>
+              <div class="p-4 rounded-sm border-2 cursor-pointer text-center" id="pm-rocket" onclick="selectPayment('rocket')" style="border-color:#ddd">
+                <div style="font-size:1.5rem;margin-bottom:.3rem">💳</div>
+                <div style="font-weight:700;color:#8b1fa9">Rocket</div>
+                <div style="font-size:.75rem;color:var(--muted)">Send to 01700-XXXX</div>
+              </div>
+            </div>
+            <div style="background:var(--cream);padding:1rem;border-radius:4px;margin-bottom:1.5rem;font-size:.85rem">
+              <div style="font-weight:600;margin-bottom:.5rem;color:var(--dark)">💡 Payment Instructions</div>
+              <p style="color:var(--muted);line-height:1.6">Send 20% advance payment (৳ shown in summary) to the selected mobile banking number. Include your WhatsApp number as reference. Our team will confirm your booking within 2 hours.</p>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn-outline" onclick="goStep(3)" style="color:var(--dark);border-color:#ccc">← Back</button>
+              <button class="btn-primary" onclick="submitBooking()" style="flex:1">✓ Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost Estimator -->
+        <div>
+          <div style="background:var(--dark);color:#fff;padding:1.5rem;border-radius:4px;position:sticky;top:100px">
+            <h4 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;color:var(--gold)">💰 Trip Cost Estimate</h4>
+            <div id="cost-breakdown">
+              <div class="flex justify-between text-sm mb-2 py-2" style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <span style="opacity:.7">Destination</span>
+                <span id="c-dest">—</span>
+              </div>
+              <div class="flex justify-between text-sm mb-2 py-2" style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <span style="opacity:.7">Duration</span>
+                <span id="c-nights">—</span>
+              </div>
+              <div class="flex justify-between text-sm mb-2 py-2" style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <span style="opacity:.7">Travelers</span>
+                <span id="c-pax">—</span>
+              </div>
+              <div class="flex justify-between text-sm mb-2 py-2" style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <span style="opacity:.7">Transport</span>
+                <span id="c-transport">—</span>
+              </div>
+              <div class="flex justify-between text-sm mb-2 py-2" style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <span style="opacity:.7">Base (p/p)</span>
+                <span id="c-base">—</span>
+              </div>
+              <div class="flex justify-between font-bold mt-3 pt-3" style="border-top:2px solid var(--gold)">
+                <span>Total Estimate</span>
+                <span id="c-total" style="color:var(--gold);font-size:1.2rem">৳0</span>
+              </div>
+              <div id="c-advance-wrap" style="display:none;margin-top:.8rem;text-align:center">
+                <div style="font-size:.78rem;opacity:.6;margin-bottom:.3rem">20% Advance Due Now</div>
+                <div id="c-advance" style="font-size:1.4rem;font-weight:900;color:var(--gold)">৳0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: ABOUT ==================== -->
+<div class="view" id="view-about">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">Our Story</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">About Ghumantu BD</h1>
+    </div>
+  </div>
+
+  <!-- Mission & Vision -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="card p-8 fade-up">
+          <div style="font-size:2.5rem;margin-bottom:1rem">🎯</div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1rem">Our Mission</h3>
+          <p style="color:var(--muted);line-height:1.8">To make every Bangladeshi fall in love with their own country by providing safe, affordable, and unforgettable domestic travel experiences that support local communities and preserve natural heritage.</p>
+        </div>
+        <div class="card p-8 fade-up">
+          <div style="font-size:2.5rem;margin-bottom:1rem">🌟</div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1rem">Our Vision</h3>
+          <p style="color:var(--muted);line-height:1.8">By 2030, to be Bangladesh's most recognized domestic tourism brand — with 100,000+ annual travelers, presence in all 64 districts, and a carbon-neutral operational model.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Founder's Story -->
+  <section style="background:#fff">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center fade-up">
+        <div>
+          <div style="width:100%;aspect-ratio:1;border-radius:4px;overflow:hidden">
+            <img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=600" alt="Founder" style="width:100%;height:100%;object-fit:cover"/>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Founder's Story</div>
+          <div class="divider"></div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:1rem">Kamal Hossain</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-bottom:1rem">A geography teacher from Sylhet who couldn't believe how few Bangladeshis had ever seen their own Sundarbans. In 2016, he sold his motorcycle and used the ৳80,000 to organize the first Ghumantu BD trip — 12 students, a rented bus, and an unforgettable weekend in Cox's Bazar.</p>
+          <p style="color:var(--muted);line-height:1.8">Today, Ghumantu BD has a team of 45 passionate travel professionals, over 12,000 satisfied travelers, and a reputation as the most trusted domestic tour operator in Bangladesh.</p>
+          <div class="badge mt-4">🏆 TOAB Travel Entrepreneur of the Year 2023</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10 fade-up">
+        <div class="section-label">The People</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Meet Our Team</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="card p-5 text-center fade-up"><div style="width:72px;height:72px;border-radius:50%;background:var(--green);margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-family:'Playfair Display',serif;font-weight:700">K</div><div style="font-weight:700">Kamal Hossain</div><div style="font-size:.78rem;color:var(--muted)">Founder & CEO</div></div>
+        <div class="card p-5 text-center fade-up"><div style="width:72px;height:72px;border-radius:50%;background:var(--gold);margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-family:'Playfair Display',serif;font-weight:700">F</div><div style="font-weight:700">Farida Begum</div><div style="font-size:.78rem;color:var(--muted)">Head of Operations</div></div>
+        <div class="card p-5 text-center fade-up"><div style="width:72px;height:72px;border-radius:50%;background:#7c3aed;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-family:'Playfair Display',serif;font-weight:700">R</div><div style="font-weight:700">Rahim Uddin</div><div style="font-size:.78rem;color:var(--muted)">Lead Tour Guide</div></div>
+        <div class="card p-5 text-center fade-up"><div style="width:72px;height:72px;border-radius:50%;background:#0891b2;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-family:'Playfair Display',serif;font-weight:700">S</div><div style="font-weight:700">Sadia Islam</div><div style="font-size:.78rem;color:var(--muted)">Customer Experience</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Awards, CSR, Environment, Careers, Brand Values, Media -->
+  <section style="background:#fff">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem">🏅 Awards & Recognition</h3>
+          <div style="display:flex;flex-direction:column;gap:.7rem;font-size:.85rem;color:var(--muted)">
+            <div class="p-3 rounded" style="background:var(--cream)">🥇 TOAB Travel Entrepreneur of the Year 2023</div>
+            <div class="p-3 rounded" style="background:var(--cream)">🌿 Green Tour Operator Award 2022 – DoE Bangladesh</div>
+            <div class="p-3 rounded" style="background:var(--cream)">⭐ Best Startup – BASIS National ICT Awards 2021</div>
+          </div>
+        </div>
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem">💚 CSR Activities</h3>
+          <div style="display:flex;flex-direction:column;gap:.7rem;font-size:.85rem;color:var(--muted)">
+            <div class="p-3 rounded" style="background:var(--cream)">🎒 "Scholarship Trek" – funds 10 underprivileged students/year</div>
+            <div class="p-3 rounded" style="background:var(--cream)">🌊 Cox's Bazar beach clean-up drives twice a year</div>
+            <div class="p-3 rounded" style="background:var(--cream)">🌳 Plant a tree for every tour booked – 5,000+ trees planted</div>
+          </div>
+        </div>
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem">🌍 Environmental Policy</h3>
+          <p style="font-size:.85rem;color:var(--muted);line-height:1.7">We follow a strict Leave-No-Trace code. Single-use plastics are banned on all tours. We partner with eco-lodges and offset 100% of our transport carbon through IUCN-certified forestry programs.</p>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-top:1.5rem;margin-bottom:.7rem">📰 Media Mentions</h3>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="tag">Prothom Alo</span><span class="tag">The Daily Star</span><span class="tag">Channel i</span><span class="tag">Dhaka Tribune</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Careers & Brand Values -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="fade-up">
+          <div class="section-label">Join The Team</div>
+          <div class="divider"></div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:1rem">Careers at Ghumantu BD</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-bottom:1.5rem">We're always looking for passionate travel enthusiasts, social media managers, local tour guides, and customer support heroes. Work remotely or from our Dhaka/Chittagong offices.</p>
+          <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem">
+            <div class="p-3 rounded-sm" style="background:#fff;box-shadow:var(--shadow);font-size:.85rem">📣 Social Media Manager – Dhaka (Full-time)</div>
+            <div class="p-3 rounded-sm" style="background:#fff;box-shadow:var(--shadow);font-size:.85rem">🗺️ Local Tour Guide – Sylhet Region (Freelance)</div>
+            <div class="p-3 rounded-sm" style="background:#fff;box-shadow:var(--shadow);font-size:.85rem">📞 Customer Support (WhatsApp) – Remote</div>
+          </div>
+          <button class="btn-primary" onclick="navigate('contact')">Apply Now →</button>
+        </div>
+        <div class="fade-up">
+          <div class="section-label">Our Values</div>
+          <div class="divider"></div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:1.5rem">What We Stand For</h2>
+          <div style="display:flex;flex-direction:column;gap:.8rem">
+            <div class="flex gap-3 items-start"><span style="color:var(--gold);font-size:1.2rem">01.</span><div><div style="font-weight:600">Authentic Bangladesh</div><div style="font-size:.83rem;color:var(--muted)">We show the real Bangladesh — not a curated tourist version.</div></div></div>
+            <div class="flex gap-3 items-start"><span style="color:var(--gold);font-size:1.2rem">02.</span><div><div style="font-weight:600">Safety Above All</div><div style="font-size:.83rem;color:var(--muted)">Every guide is trained, every route vetted, every hotel inspected.</div></div></div>
+            <div class="flex gap-3 items-start"><span style="color:var(--gold);font-size:1.2rem">03.</span><div><div style="font-weight:600">Community First</div><div style="font-size:.83rem;color:var(--muted)">70% of our local partner businesses are SMEs and artisan cooperatives.</div></div></div>
+            <div class="flex gap-3 items-start"><span style="color:var(--gold);font-size:1.2rem">04.</span><div><div style="font-weight:600">Radical Transparency</div><div style="font-size:.83rem;color:var(--muted)">All pricing is fully itemized. No hidden charges, ever.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: BLOG ==================== -->
+<div class="view" id="view-blog">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">Travel Guide</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">Stories & Guides</h1>
+    </div>
+  </div>
+
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Main Blog Content -->
+        <div class="md:col-span-2">
+          <!-- Search -->
+          <div class="mb-6"><input type="text" placeholder="Search articles..." style="max-width:100%"/></div>
+          <!-- Featured Articles -->
+          <div id="blog-posts" class="flex flex-col gap-6"></div>
+        </div>
+        <!-- Sidebar -->
+        <div>
+          <div class="card p-5 mb-5 fade-up">
+            <h4 style="font-weight:700;margin-bottom:1rem">Categories</h4>
+            <div class="flex flex-col gap-1.5 text-sm" style="color:var(--muted)">
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>🏖️ Beach Destinations</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">12</span></div>
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>⛰️ Hill Tracts & Mountains</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">9</span></div>
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>🌿 Nature & Wildlife</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">15</span></div>
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>🍛 Food & Cuisine</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">7</span></div>
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>📸 Photography Tips</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">5</span></div>
+              <div class="flex justify-between cursor-pointer hover:text-green-600"><span>🎒 Budget Travel</span><span style="background:#e2eed5;border-radius:2px;padding:.1rem .4rem;font-size:.72rem">11</span></div>
+            </div>
+          </div>
+          <div class="card p-5 mb-5 fade-up">
+            <h4 style="font-weight:700;margin-bottom:1rem">Popular Tags</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="tag">Cox's Bazar</span><span class="tag">Sylhet</span><span class="tag">Sajek</span><span class="tag">Budget Travel</span><span class="tag">Student</span><span class="tag">Monsoon</span><span class="tag">Photography</span><span class="tag">Sundarbans</span>
+            </div>
+          </div>
+          <!-- Newsletter -->
+          <div class="card p-5 fade-up" style="background:var(--green);color:#fff">
+            <h4 style="font-weight:700;margin-bottom:.5rem">✉️ Travel Newsletter</h4>
+            <p style="font-size:.82rem;opacity:.85;margin-bottom:1rem;line-height:1.6">Get weekly travel tips, deal alerts, and new destination guides in your inbox.</p>
+            <input type="email" placeholder="your@email.com" style="background:rgba(255,255,255,.15);border:none;color:#fff;margin-bottom:.7rem" class="placeholder-white/60"/>
+            <button class="btn-outline w-full text-sm" style="color:#fff;border-color:#fff" onclick="showToast('Subscribed to newsletter!','success')">Subscribe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: REVIEWS ==================== -->
+<div class="view" id="view-reviews">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">Testimonials</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">Traveler Reviews</h1>
+    </div>
+  </div>
+
+  <!-- Rating Summary -->
+  <section style="background:#fff;padding:3rem 0">
+    <div class="max-w-4xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center fade-up">
+        <div class="text-center">
+          <div style="font-size:5rem;font-family:'Playfair Display',serif;font-weight:900;color:var(--green)">4.8</div>
+          <div class="stars" style="font-size:1.5rem">★★★★★</div>
+          <div style="color:var(--muted);margin-top:.5rem">Based on 3,847 verified reviews</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-2"><span style="font-size:.85rem;width:80px">5 stars</span><div style="flex:1;height:8px;background:#e2eed5;border-radius:4px;overflow:hidden"><div style="width:78%;height:100%;background:var(--green)"></div></div><span style="font-size:.85rem;color:var(--muted)">78%</span></div>
+          <div class="flex items-center gap-3 mb-2"><span style="font-size:.85rem;width:80px">4 stars</span><div style="flex:1;height:8px;background:#e2eed5;border-radius:4px;overflow:hidden"><div style="width:15%;height:100%;background:var(--green)"></div></div><span style="font-size:.85rem;color:var(--muted)">15%</span></div>
+          <div class="flex items-center gap-3 mb-2"><span style="font-size:.85rem;width:80px">3 stars</span><div style="flex:1;height:8px;background:#e2eed5;border-radius:4px;overflow:hidden"><div style="width:5%;height:100%;background:#f59e0b"></div></div><span style="font-size:.85rem;color:var(--muted)">5%</span></div>
+          <div class="flex items-center gap-3 mb-2"><span style="font-size:.85rem;width:80px">2 stars</span><div style="flex:1;height:8px;background:#e2eed5;border-radius:4px;overflow:hidden"><div style="width:1.5%;height:100%;background:#f59e0b"></div></div><span style="font-size:.85rem;color:var(--muted)">1.5%</span></div>
+          <div class="flex items-center gap-3"><span style="font-size:.85rem;width:80px">1 star</span><div style="flex:1;height:8px;background:#e2eed5;border-radius:4px;overflow:hidden"><div style="width:.5%;height:100%;background:#ef4444"></div></div><span style="font-size:.85rem;color:var(--muted)">0.5%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review Slider -->
+  <section>
+    <div class="max-w-5xl mx-auto px-4">
+      <div style="position:relative">
+        <div id="review-slider" class="relative" style="min-height:200px"></div>
+        <div class="flex gap-3 justify-center mt-6">
+          <button onclick="prevReview()" class="btn-outline" style="padding:.5rem 1.2rem;font-size:.85rem">← Prev</button>
+          <button onclick="nextReview()" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trip Photos -->
+  <section style="background:#fff">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-8 fade-up">
+        <div class="section-label">Photo Gallery</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Memories from Our Travelers</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1566552881560-0be862a7c445?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1598887142487-3c854d51eabb?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1589988344695-e8c93d938f4f?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1555400038-63f5ba517a47?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1530521954074-e64f6810b32d?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+        <div style="aspect-ratio:1;overflow:hidden;border-radius:3px"><img src="https://images.unsplash.com/photo-1589982840476-6330062400e7?q=80&w=400" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local Guide Profiles -->
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-8 fade-up">
+        <div class="section-label">Expert Guides</div>
+        <div class="divider mx-auto"></div>
+        <h2 class="section-title">Your Local Travel Experts</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="card p-5 fade-up">
+          <div class="flex items-center gap-3 mb-3">
+            <div style="width:52px;height:52px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem">A</div>
+            <div><div style="font-weight:700">Ayub Khan</div><div style="font-size:.78rem;color:var(--muted)">Sylhet & CHT Expert · 8 yrs</div></div>
+          </div>
+          <div class="stars text-sm mb-2">★★★★★ 4.9</div>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.6">"I have guided 400+ groups through Ratargul swamp and Sajek Valley. I speak Chakma and Bengali for smooth community interactions."</p>
+        </div>
+        <div class="card p-5 fade-up">
+          <div class="flex items-center gap-3 mb-3">
+            <div style="width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem">N</div>
+            <div><div style="font-weight:700">Nasrin Akter</div><div style="font-size:.78rem;color:var(--muted)">Cox's Bazar Specialist · 5 yrs</div></div>
+          </div>
+          <div class="stars text-sm mb-2">★★★★★ 4.8</div>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.6">"The first female certified tour guide in Cox's Bazar, specializing in family tours and women's safety during travel. Available for Inani & Himchari too."</p>
+        </div>
+        <div class="card p-5 fade-up">
+          <div class="flex items-center gap-3 mb-3">
+            <div style="width:52px;height:52px;border-radius:50%;background:#0891b2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem">J</div>
+            <div><div style="font-weight:700">Joinal Abedin</div><div style="font-size:.78rem;color:var(--muted)">Sundarbans & Khulna · 12 yrs</div></div>
+          </div>
+          <div class="stars text-sm mb-2">★★★★★ 5.0</div>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.6">"Veteran Sundarban guide, forest ranger certified, and wildlife photographer. I've spotted Royal Bengal Tigers on 14 separate tours."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== VIEW: CONTACT ==================== -->
+<div class="view" id="view-contact">
+  <div style="padding-top:80px;background:var(--dark);padding-bottom:3rem">
+    <div class="max-w-7xl mx-auto px-4 text-white">
+      <div class="section-label" style="color:var(--gold)">Get in Touch</div>
+      <div class="divider"></div>
+      <h1 class="section-title" style="color:#fff">Contact Us</h1>
+    </div>
+  </div>
+
+  <section>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- Contact Form -->
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1.5rem">Send Us a Message</h3>
+          <form id="contact-form" onsubmit="submitContact(event)" novalidate>
+            <div class="flex flex-col gap-4">
+              <div><label>Your Name</label><input type="text" id="c-name" placeholder="Full name"/></div>
+              <div><label>Email Address</label><input type="email" id="c-email" placeholder="email@example.com"/></div>
+              <div><label>Mobile (WhatsApp)</label><input type="tel" id="c-phone" placeholder="01700-XXXXXX"/></div>
+              <div><label>Subject</label>
+              <select id="c-subject">
+                <option>General Inquiry</option>
+                <option>Booking Question</option>
+                <option>Corporate / Group Tour</option>
+                <option>Partnership Proposal</option>
+                <option>Feedback / Complaint</option>
+              </select></div>
+              <div><label>Message</label><textarea id="c-msg" rows="5" placeholder="How can we help you?"></textarea></div>
+              <button type="submit" class="btn-primary">Send Message →</button>
+            </div>
+          </form>
+        </div>
+        <!-- Contact Info -->
+        <div class="fade-up">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1.5rem">Office Locations</h3>
+          <div class="flex flex-col gap-5 mb-6">
+            <div class="card p-5">
+              <div style="font-weight:700;color:var(--green);margin-bottom:.5rem">📍 Dhaka Head Office</div>
+              <p style="font-size:.85rem;color:var(--muted);line-height:1.7">House 12, Road 4, Block B<br/>Mirpur-10, Dhaka-1216<br/>📞 01700-GHUMANTU<br/>✉️ dhaka@ghumantubd.com<br/>🕐 Sun–Thu: 9AM–6PM, Fri: 10AM–2PM</p>
+            </div>
+            <div class="card p-5">
+              <div style="font-weight:700;color:var(--green);margin-bottom:.5rem">📍 Chittagong Branch</div>
+              <p style="font-size:.85rem;color:var(--muted);line-height:1.7">Shop 7, Agrabad Commercial Area<br/>Chittagong-4100<br/>📞 01800-GHUMANTU<br/>✉️ ctg@ghumantubd.com<br/>🕐 Sun–Thu: 9AM–6PM</p>
+            </div>
+          </div>
+          <!-- Social Grid -->
+          <h4 style="font-weight:700;margin-bottom:.8rem">Follow Us</h4>
+          <div class="grid grid-cols-3 gap-3">
+            <a href="#" class="card p-3 text-center" style="text-decoration:none;color:var(--text)"><div style="font-size:1.5rem">📘</div><div style="font-size:.78rem;font-weight:600;margin-top:.3rem">Facebook</div></a>
+            <a href="#" class="card p-3 text-center" style="text-decoration:none;color:var(--text)"><div style="font-size:1.5rem">📸</div><div style="font-size:.78rem;font-weight:600;margin-top:.3rem">Instagram</div></a>
+            <a href="#" class="card p-3 text-center" style="text-decoration:none;color:var(--text)"><div style="font-size:1.5rem">▶️</div><div style="font-size:.78rem;font-weight:600;margin-top:.3rem">YouTube</div></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section style="padding:0 0 4rem">
+    <div class="max-w-7xl mx-auto px-4">
+      <div style="border-radius:6px;overflow:hidden;height:300px">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.4!2d90.3688!3d23.8103!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDQ4JzM3LjEiTiA5MMKwMjInMDcuNyJF!5e0!3m2!1sen!2sbd!4v1234567890" width="100%" height="300" style="border:0" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact FAQ -->
+  <section style="padding:0 0 4rem">
+    <div class="max-w-3xl mx-auto px-4">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1.5rem;text-align:center">Quick Answers</h3>
+      <div id="faq-contact"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// ============= ROUTER =============
+const VIEWS = ['home','destinations','packages','booking','about','blog','reviews','contact'];
+let currentView = 'home';
+
+function navigate(view) {
+  if (!VIEWS.includes(view)) view = 'home';
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.view === view);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+  currentView = view;
+  history.pushState({view}, '', '#' + view);
+  initView(view);
+}
+
+window.addEventListener('popstate', e => {
+  const v = location.hash.replace('#','') || 'home';
+  navigate(v);
+});
+
+window.addEventListener('load', () => {
+  const v = location.hash.replace('#','') || 'home';
+  navigate(v);
+  setupIntersectionObserver();
+  setupNavScroll();
+  animateStats();
+  initFAQ();
+  initPackages();
+  initDestinations();
+  initBlog();
+  initReviewSlider();
+  calcCost();
+});
+
+function initView(view) {
+  // Re-trigger animations
+  setTimeout(() => {
+    document.querySelectorAll('#view-' + view + ' .fade-up, #view-' + view + ' .fade-in').forEach(el => {
+      el.classList.remove('visible');
+    });
+    setupIntersectionObserver();
+  }, 50);
+}
+
+// ============= MOBILE MENU =============
+function openMenu() {
+  document.getElementById('mobile-menu').classList.add('open');
+  document.getElementById('menu-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('menu-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ============= NAVBAR SCROLL =============
+function setupNavScroll() {
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+}
+
+// ============= INTERSECTION OBSERVER =============
+function setupIntersectionObserver() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.1, rootMargin: '0px 0px -40px 0px'});
+  document.querySelectorAll('.fade-up, .fade-in').forEach(el => obs.observe(el));
+}
+
+// ============= STATS COUNTER =============
+function animateStats() {
+  const targets = [{id:'stat-trips',target:12500,suffix:'+'},{id:'stat-districts',target:64,suffix:''},{id:'stat-travelers',target:32000,suffix:'+'},{id:'stat-rating',target:4.8,suffix:'',dec:1}];
+  targets.forEach(t => {
+    const el = document.getElementById(t.id);
+    if (!el) return;
+    let start = 0, dur = 2000, step = 20;
+    const inc = (t.target / (dur/step));
+    const timer = setInterval(() => {
+      start = Math.min(start + inc, t.target);
+      el.textContent = (t.dec ? start.toFixed(t.dec) : Math.floor(start).toLocaleString()) + (t.suffix||'');
+      if (start >= t.target) clearInterval(timer);
+    }, step);
+  });
+}
+
+// ============= FAQ =============
+const faqs = [
+  {q: "How do I pay for a trip?", a: "We accept bKash, Nagad, Rocket mobile banking, and major debit/credit cards. A 20% advance is required to confirm your booking, with the balance due 3 days before departure."},
+  {q: "Can I cancel or reschedule my booking?", a: "Yes! Free cancellation up to 7 days before departure. 50% refund for cancellations 3–7 days out. No refund for cancellations within 72 hours unless due to medical emergency with documentation."},
+  {q: "Are the hotels included good quality?", a: "All our hotels are personally inspected by our team. We use 3-star and above properties in major destinations, and vetted eco-cottages for hill stations and nature trails."},
+  {q: "Is it safe to travel to CHT (Bandarban, Rangamati, Sajek)?", a: "Yes, with Ghumantu BD you are always safe. All CHT tours include licensed local guides, army-permitted routes, and 24/7 emergency support. We follow all district authority advisories."},
+  {q: "Do you offer solo traveler packages?", a: "Absolutely. We have group join options where solo travelers can join a group at discounted rates. We also offer private solo packages for those who prefer independent itineraries."},
+];
+
+function initFAQ() {
+  ['faq-home','faq-contact'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = faqs.map((f,i) => `
+      <div style="border:1.5px solid #e2eed5;border-radius:3px;margin-bottom:.7rem;overflow:hidden">
+        <button onclick="toggleFAQ(${id}_${i})" id="${id}_btn_${i}" style="width:100%;text-align:left;padding:1rem 1.2rem;background:none;border:none;font-weight:600;font-size:.9rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--dark)">
+          ${f.q} <span id="${id}_icon_${i}" style="color:var(--gold);font-size:1.2rem;transition:transform .3s">+</span>
+        </button>
+        <div id="${id}_${i}" style="display:none;padding:0 1.2rem 1rem;font-size:.85rem;color:var(--muted);line-height:1.7">${f.a}</div>
+      </div>`).join('');
+  });
+}
+
+function toggleFAQ(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const open = el.style.display !== 'none';
+  el.style.display = open ? 'none' : 'block';
+  const iconKey = id.toString().replace(/^([^_]+_[^_]+)_(\d+)$/, '$1_icon_$2');
+  const icon = document.getElementById(iconKey);
+  if (icon) icon.style.transform = open ? 'rotate(0deg)' : 'rotate(45deg)';
+}
+
+// ============= PACKAGES DATA =============
+const packages = [
+  {id:1,title:"Cox's Bazar Weekend Getaway",category:"weekend",img:"https://images.unsplash.com/photo-1566552881560-0be862a7c445?q=80&w=600",price:3500,duration:"2N/3D",pax:"2–30",rating:4.9,badge:"Most Booked",desc:"Sea beach, Laboni Point, and sunset at Himchari in one action-packed weekend."},
+  {id:2,title:"Sylhet Tea & Waterfall Tour",category:"group",img:"https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=600",price:2800,duration:"2N/3D",pax:"10–50",rating:4.8,badge:"Group Favorite",desc:"Explore Ratargul swamp, Madhabkunda waterfall, and Jaflong zero point."},
+  {id:3,title:"Honeymoon in Sajek Valley",category:"honeymoon",img:"https://images.unsplash.com/photo-1598887142487-3c854d51eabb?q=80&w=600",price:12999,duration:"4N/5D",pax:"2",rating:5.0,badge:"Romantic Pick",desc:"Premium couple cottages, candlelit dinners, and sunrise photography at Ruilui Para."},
+  {id:4,title:"Sundarbans Tiger Trail",category:"group",img:"https://images.unsplash.com/photo-1555400038-63f5ba517a47?q=80&w=600",price:4200,duration:"3N/4D",pax:"8–20",rating:4.9,badge:"Adventure",desc:"Deep forest boat tour, Karamjal wildlife center, and night stay on houseboat."},
+  {id:5,title:"Bandarban Hill Trekking",category:"group",img:"https://images.unsplash.com/photo-1589988344695-e8c93d938f4f?q=80&w=600",price:3600,duration:"3N/4D",pax:"6–25",rating:4.7,badge:"Trekkers",desc:"Boga Lake, Keokradong summit, and Tribal village homestay experience."},
+  {id:6,title:"Corporate Retreat – Gazipur",category:"corporate",img:"https://images.unsplash.com/photo-1530521954074-e64f6810b32d?q=80&w=600",price:0,duration:"Custom",pax:"20+",rating:4.8,badge:"Corporate",desc:"Team building, resort stay, and corporate dinner near Dhaka. Custom quote."},
+  {id:7,title:"Student Budget Trip – Sylhet",category:"student",img:"https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=600",price:1999,duration:"2N/3D",pax:"15–60",rating:4.6,badge:"30% Off",desc:"Budget-friendly Sylhet tour with hostel accommodation and all group meals."},
+  {id:8,title:"Luxury Tent – Cox's Bazar",category:"luxury",img:"https://images.unsplash.com/photo-1566552881560-0be862a7c445?q=80&w=600",price:9500,duration:"2N/3D",pax:"2–4",rating:5.0,badge:"Premium",desc:"Beachfront glamping tent with private butler, seafood BBQ, and water sports."},
+  {id:9,title:"Last Minute – Rangamati",category:"weekend",img:"https://images.unsplash.com/photo-1589982840476-6330062400e7?q=80&w=600",price:2200,duration:"1N/2D",pax:"2–12",rating:4.5,badge:"Flash Deal",desc:"Kaptai Lake boat ride and hanging bridge. This Friday-Saturday only."},
+];
+
+let activeFilter = 'all';
+let activePkgFilter = 'all';
+
+function initPackages() {
+  renderPackages(packages);
+}
+
+function renderPackages(pkgs) {
+  const grid = document.getElementById('packages-grid');
+  if (!grid) return;
+  if (pkgs.length === 0) {
+    grid.innerHTML = '<div class="text-center py-16 col-span-3" style="color:var(--muted)">No packages found for this filter.</div>';
+    return;
+  }
+  grid.innerHTML = pkgs.map(p => `
+    <div class="card fade-up" data-category="${p.category}">
+      <div style="position:relative;height:200px;overflow:hidden">
+        <img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"/>
+        <div style="position:absolute;top:.8rem;left:.8rem"><span class="badge" style="font-size:.68rem">${p.badge}</span></div>
+        <div style="position:absolute;top:.8rem;right:.8rem;background:var(--dark);color:#fff;padding:.2rem .6rem;border-radius:2px;font-size:.75rem;font-weight:600">⭐ ${p.rating}</div>
+      </div>
+      <div style="padding:1.2rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.05rem;flex:1;padding-right:.5rem">${p.title}</h3>
+        </div>
+        <p style="font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem">${p.desc}</p>
+        <div style="display:flex;gap:1rem;font-size:.78rem;color:var(--muted);margin-bottom:1rem">
+          <span>📅 ${p.duration}</span>
+          <span>👥 ${p.pax} pax</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>${p.price > 0 ? '<span style="font-size:1.2rem;font-weight:900;color:var(--green)">৳' + p.price.toLocaleString() + '</span><span style="font-size:.75rem;color:var(--muted)"> /person</span>' : '<span style="font-size:1rem;font-weight:700;color:var(--green)">Custom Quote</span>'}</div>
+          <button class="btn-primary" style="font-size:.78rem;padding:.5rem 1.1rem" onclick="navigate('booking')">Book Now</button>
+        </div>
+      </div>
+    </div>`).join('');
+  setupIntersectionObserver();
+}
+
+function filterPkg(btn, cat) {
+  document.querySelectorAll('.pkg-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activePkgFilter = cat;
+  const filtered = cat === 'all' ? packages : packages.filter(p => p.category === cat);
+  renderPackages(filtered);
+}
+
+function sortPackages(val) {
+  let sorted = [...packages];
+  if (activePkgFilter !== 'all') sorted = sorted.filter(p => p.category === activePkgFilter);
+  if (val === 'price-asc') sorted.sort((a,b) => a.price - b.price);
+  else if (val === 'price-desc') sorted.sort((a,b) => b.price - a.price);
+  renderPackages(sorted);
+}
+
+// ============= DESTINATIONS =============
+const destinations = [
+  {name:"Cox's Bazar",region:"chittagong",icon:"🏖️",price:"৳3,500"},
+  {name:"Sylhet",region:"sylhet",icon:"🍃",price:"৳2,800"},
+  {name:"Sajek Valley",region:"chittagong",icon:"⛅",price:"৳3,200"},
+  {name:"Bandarban",region:"chittagong",icon:"⛰️",price:"৳3,600"},
+  {name:"Sundarbans",region:"khulna",icon:"🐅",price:"৳4,200"},
+  {name:"Rangamati",region:"chittagong",icon:"🚣",price:"৳2,900"},
+  {name:"Kuakata",region:"barishal",icon:"🌅",price:"৳2,600"},
+  {name:"St. Martin's Island",region:"chittagong",icon:"🏝️",price:"৳4,500"},
+  {name:"Srimangal",region:"sylhet",icon:"🍵",price:"৳2,200"},
+  {name:"Paharpur",region:"rajshahi",icon:"🏛️",price:"৳1,800"},
+  {name:"Mahasthangarh",region:"rajshahi",icon:"🗿",price:"৳1,700"},
+  {name:"Khulna City",region:"khulna",icon:"🌊",price:"৳2,000"},
+  {name:"Mymensingh",region:"dhaka",icon:"🌳",price:"৳1,200"},
+  {name:"Jaflong",region:"sylhet",icon:"💎",price:"৳2,500"},
+  {name:"Ratargul",region:"sylhet",icon:"🌿",price:"৳2,000"},
+  {name:"Mainamati",region:"chittagong",icon:"🏚️",price:"৳1,900"},
+  {name:"Bogura",region:"rajshahi",icon:"🏺",price:"৳1,600"},
+  {name:"Khagrachhari",region:"chittagong",icon:"🏕️",price:"৳2,800"},
+];
+
+function initDestinations() {
+  renderDestinations(destinations);
+}
+
+function renderDestinations(dests) {
+  const grid = document.getElementById('destinations-grid');
+  if (!grid) return;
+  grid.innerHTML = dests.map(d => `
+    <div class="card p-4 text-center fade-up cursor-pointer" onclick="navigate('packages')" style="border:1.5px solid transparent;transition:all .3s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='transparent'">
+      <div style="font-size:2rem;margin-bottom:.4rem">${d.icon}</div>
+      <div style="font-weight:600;font-size:.9rem">${d.name}</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem;text-transform:capitalize">${d.region}</div>
+      <div style="color:var(--green);font-weight:700;font-size:.85rem;margin-top:.4rem">${d.price}</div>
+    </div>`).join('');
+  setupIntersectionObserver();
+}
+
+function filterDestinations() {
+  const q = document.getElementById('dest-search').value.toLowerCase();
+  renderDestinations(destinations.filter(d => d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q)));
+}
+
+function filterRegion(btn, region) {
+  document.querySelectorAll('.pkg-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDestinations(region === 'all' ? destinations : destinations.filter(d => d.region === region));
+}
+
+// ============= BLOG =============
+const posts = [
+  {title:"10 Reasons Why Sajek Valley Should Be Your Next Trip",date:"Jan 15, 2025",author:"Kamal Hossain",tags:["Sajek","CHT","Adventure"],img:"https://images.unsplash.com/photo-1598887142487-3c854d51eabb?q=80&w=600",excerpt:"Nestled in the Rangamati hill district at 1,476 ft above sea level, Sajek Valley offers a surreal experience where clouds literally roll through your cottage in the early mornings. Here's why it belongs on your 2025 bucket list."},
+  {title:"Complete Budget Travel Guide: Cox's Bazar Under ৳4,000",date:"Feb 3, 2025",author:"Sadia Islam",tags:["Budget","Cox's Bazar","Tips"],img:"https://images.unsplash.com/photo-1566552881560-0be862a7c445?q=80&w=600",excerpt:"Think Cox's Bazar is expensive? Think again. With the right plan, you can enjoy 3 days of sun, sand, and seafood for under ৳4,000 per person including accommodation and travel from Dhaka."},
+  {title:"The Sundarbans: A Wildlife Photography Guide",date:"Dec 28, 2024",author:"Joinal Abedin",tags:["Sundarbans","Wildlife","Photography"],img:"https://images.unsplash.com/photo-1555400038-63f5ba517a47?q=80&w=600",excerpt:"After 12 years as a certified Sundarbans forest guide, I've learned the exact seasons, spots, and camera settings that will give you the best chance of photographing the Royal Bengal Tiger in the wild."},
+  {title:"Sylhet in Monsoon: Why July is Actually Amazing",date:"Jul 10, 2024",author:"Rafiqul Islam",tags:["Sylhet","Monsoon","Waterfalls"],img:"https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?q=80&w=600",excerpt:"Most travelers avoid Sylhet in monsoon season. But those who go discover something extraordinary — waterfalls at peak flow, tea gardens a vibrant electric green, and almost no crowds."},
+  {title:"Corporate Team Outings: 5 Best Locations Near Dhaka",date:"Oct 5, 2024",author:"Farida Begum",tags:["Corporate","Dhaka","Team Building"],img:"https://images.unsplash.com/photo-1530521954074-e64f6810b32d?q=80&w=600",excerpt:"You don't need to travel far for a transformative team outing. These five locations within 3 hours of Dhaka offer resort facilities, adventure activities, and everything your team needs for a memorable retreat."},
+];
+
+function initBlog() {
+  const container = document.getElementById('blog-posts');
+  if (!container) return;
+  container.innerHTML = posts.map(p => `
+    <div class="card fade-up" style="display:flex;flex-direction:column;md:flex-direction:row">
+      <div style="min-height:180px;overflow:hidden;flex-shrink:0;width:100%;max-width:240px">
+        <img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;min-height:180px"/>
+      </div>
+      <div style="padding:1.2rem;flex:1">
+        <div class="flex flex-wrap gap-2 mb-2">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;line-height:1.3;margin-bottom:.6rem;cursor:pointer;hover:color:var(--green)">${p.title}</h3>
+        <p style="font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem">${p.excerpt}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:.78rem;color:var(--muted)">✍️ ${p.author} · 📅 ${p.date}</div>
+          <button class="btn-primary" style="font-size:.75rem;padding:.4rem 1rem" onclick="showToast('Article opening...','success')">Read More →</button>
+        </div>
+      </div>
+    </div>`).join('');
+  setupIntersectionObserver();
+}
+
+// ============= REVIEW SLIDER =============
+const reviews = [
+  {name:"Fatema Khanam", trip:"Sajek Valley, 2024", stars:5, text:"Words cannot describe how beautiful Sajek was. The team at Ghumantu BD arranged everything perfectly — from the jeep ride through the mountain roads to our sunrise wake-up call. I cried actual tears at the viewpoint. Thank you!"},
+  {name:"Mahmudur Rahman", trip:"Cox's Bazar Corporate Trip, 2025", stars:5, text:"We took our entire 35-person team for our annual retreat and it was the best team-building experience we've ever had. The coordination was flawless, the resort was incredible, and the activities kept everyone engaged."},
+  {name:"Shirin Akter", trip:"Student Tour – Sylhet, 2024", stars:5, text:"As a student representative organizing a trip for 40 friends, I was nervous. But the Ghumantu BD team handled everything. The student discount was real, the food was amazing, and everyone came back wanting to book again next year."},
+  {name:"Abid Hossain", trip:"Sundarbans Tiger Trail, 2025", stars:5, text:"I've dreamed of seeing a Royal Bengal Tiger my entire life. Our guide Joinal spotted one on Day 2. The whole experience — the night on the houseboat, the forest walks, the silence — it was like nothing else in Bangladesh."},
+];
+
+let reviewIdx = 0;
+function initReviewSlider() {
+  renderReview();
+}
+function renderReview() {
+  const container = document.getElementById('review-slider');
+  if (!container) return;
+  const r = reviews[reviewIdx];
+  container.innerHTML = `
+    <div class="card p-8 fade-in visible" style="max-width:700px;margin:0 auto;text-align:center">
+      <div class="stars mb-4" style="font-size:1.5rem">${'★'.repeat(r.stars)}</div>
+      <p style="font-size:1.05rem;color:var(--muted);line-height:1.8;font-style:italic;margin-bottom:1.5rem">"${r.text}"</p>
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--green);margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;font-family:'Playfair Display',serif;font-weight:700">${r.name[0]}</div>
+      <div style="font-weight:700">${r.name}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:.2rem">${r.trip}</div>
+    </div>`;
+}
+function prevReview() { reviewIdx = (reviewIdx - 1 + reviews.length) % reviews.length; renderReview(); }
+function nextReview() { reviewIdx = (reviewIdx + 1) % reviews.length; renderReview(); }
+
+// ============= COST CALCULATOR =============
+const destPrices = {coxsbazar:3500,sylhet:2800,sajek:3200,bandarban:3600,sundarbans:4200,rangamati:2900};
+const transportAdd = {bus:0,microbus:800,air:3500};
+
+function calcCost() {
+  const dest = document.getElementById('bk-dest').value;
+  const nights = parseInt(document.getElementById('bk-nights').value) || 3;
+  const pax = parseInt(document.getElementById('bk-pax').value) || 2;
+  const transport = document.getElementById('bk-transport').value;
+  const pkg = document.getElementById('bk-pkg').value;
+
+  const base = destPrices[dest] || 0;
+  if (!base) {
+    document.getElementById('c-total').textContent = '৳0';
+    document.getElementById('c-advance-wrap').style.display = 'none';
+    return;
+  }
+
+  let pkgMult = 1;
+  if (pkg === 'honeymoon') pkgMult = 1.5;
+  else if (pkg === 'luxury') pkgMult = 2;
+  else if (pkg === 'student') pkgMult = 0.7;
+  else if (pkg === 'corporate') pkgMult = 1.3;
+
+  const basePerPerson = Math.round(base * pkgMult + (nights - 3) * 800 + (transportAdd[transport]||0));
+  const total = basePerPerson * pax;
+  const advance = Math.round(total * 0.2);
+
+  const destNames = {coxsbazar:"Cox's Bazar",sylhet:"Sylhet",sajek:"Sajek Valley",bandarban:"Bandarban",sundarbans:"Sundarbans",rangamati:"Rangamati"};
+  const transportNames = {bus:"AC Bus",microbus:"Microbus",air:"Domestic Flight"};
+
+  document.getElementById('c-dest').textContent = destNames[dest]||'—';
+  document.getElementById('c-nights').textContent = nights + ' Nights';
+  document.getElementById('c-pax').textContent = pax + ' Person(s)';
+  document.getElementById('c-transport').textContent = transportNames[transport]||'—';
+  document.getElementById('c-base').textContent = '৳' + basePerPerson.toLocaleString() + '/person';
+  document.getElementById('c-total').textContent = '৳' + total.toLocaleString();
+  document.getElementById('c-advance-wrap').style.display = 'block';
+  document.getElementById('c-advance').textContent = '৳' + advance.toLocaleString();
+}
+
+// ============= BOOKING STEPS =============
+let bookingStep = 1;
+const stepLabels = ['','Choose Destination','Trip Preferences','Your Information','Payment'];
+const stepPcts = ['','25%','50%','75%','100%'];
+function goStep(n) {
+  if (n === 2 && !document.getElementById('bk-dest').value) {
+    showToast('Please select a destination first.','error'); return;
+  }
+  if (n === 4 && !document.getElementById('bk-name').value) {
+    showToast('Please enter your name.','error'); return;
+  }
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('booking-step-' + i);
+    if (el) el.style.display = i === n ? 'block' : 'none';
+  }
+  bookingStep = n;
+  document.getElementById('step-label').textContent = 'Step ' + n + ' of 4: ' + stepLabels[n];
+  document.getElementById('step-pct').textContent = stepPcts[n];
+  document.getElementById('step-progress').style.width = stepPcts[n];
+}
+
+function selectPayment(method) {
+  ['bkash','nagad','rocket'].forEach(m => {
+    const el = document.getElementById('pm-' + m);
+    if (el) el.style.borderColor = m === method ? 'var(--green)' : '#ddd';
+  });
+}
+
+function submitBooking() {
+  showToast('🎉 Booking confirmed! We will contact you on WhatsApp within 2 hours.','success');
+  goStep(1);
+  setTimeout(() => {
+    document.getElementById('bk-dest').value = '';
+    document.getElementById('c-total').textContent = '৳0';
+    document.getElementById('c-advance-wrap').style.display = 'none';
+  }, 3000);
+}
+
+// ============= CONTACT FORM =============
+function submitContact(e) {
+  e.preventDefault();
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const msg = document.getElementById('c-msg').value.trim();
+  if (!name) { showToast('Please enter your name.','error'); return; }
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email.','error'); return; }
+  if (!msg) { showToast('Please write a message.','error'); return; }
+  showToast('✅ Message sent! We will reply within 24 hours.','success');
+  e.target.reset();
+}
+
+// ============= TOAST =============
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ============= LUCIDE ICONS INIT =============
+if (typeof lucide !== 'undefined') lucide.createIcons();
+</script>
+</body>
+</html>
